@@ -7,8 +7,9 @@ import open from 'open';
 import http from 'http';
 import { fileURLToPath } from 'url';
 import { WebSocketServer } from 'ws';
+import { localGuard, verifyLocalClient } from './local-guard.js';
 import { MODEL_FORMAT_VERSION } from './model-format-version.js';
-import { readSpecConfig, resolveImports } from './model-utils.js';
+import { readSpecConfig, resolveImports, toInlineScriptJson } from './model-utils.js';
 import { mdToHtml } from './md-renderer.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,7 +26,8 @@ const SPEC_TABS = [
 export async function startSpecDevServer(specName) {
   const app = express();
   const server = http.createServer(app);
-  const wss = new WebSocketServer({ server });
+  const wss = new WebSocketServer({ server, verifyClient: verifyLocalClient });
+  app.use(localGuard);
   const distPath = path.resolve(__dirname, '../visualizer-dist');
 
   const broadcast = (msg) => {
@@ -143,7 +145,7 @@ export async function startSpecDevServer(specName) {
         const html = fs.readFileSync(path.join(distPath, 'index.html'), 'utf8');
         const injected = html.replace(
           '</head>',
-          `<script>window.MODSCAPE_CLI_MODE=true;window.MODSCAPE_SPEC_MODE=true;window.MODSCAPE_SPEC_NAME=${JSON.stringify(resolvedSpecName)};</script></head>`
+          () => `<script>window.MODSCAPE_CLI_MODE=true;window.MODSCAPE_SPEC_MODE=true;window.MODSCAPE_SPEC_NAME=${toInlineScriptJson(resolvedSpecName)};</script></head>`
         );
         return res.send(injected);
       } catch (e) {}

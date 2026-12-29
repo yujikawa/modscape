@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [3.10.2] - 2026-12-29
+
+### Security
+
+- **`modscape build` — script injection via model content** — Model data embedded in the generated `index.html` is now escaped, so a value containing `</script>` can no longer run scripts in the built page. Values containing `$&`-style patterns are also embedded verbatim. Rebuild any published site whose YAML includes untrusted content.
+- **Local servers (`dev`, `spec dev`, `spec open`) — Host / Origin validation** — HTTP requests and WebSocket connections are now rejected with 403 unless `Host` is `localhost`, `127.0.0.1` or `[::1]` (any port) and `Origin`, when present, matches it. This prevents malicious websites from reading or overwriting model files through DNS rebinding. Access through a proxy or tunnel that uses a non-local hostname is no longer accepted.
+- **Dependency security updates** — Resolved all `npm audit` findings. CLI: `ws` 8.23.4 (minimum version raised to `^8.23.4`) and transitive `body-parser` 2.4.0 (DoS). Visualizer (build tooling): `vite` 7.3.8 and transitive `cross-spawn`, `minimatch`, `semver` and `zod` updates.
+
 ## [3.10.1] - 2026-10-22
 
 ### Security

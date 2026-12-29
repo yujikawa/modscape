@@ -6,6 +6,7 @@ import chokidar from 'chokidar';
 import open from 'open';
 import http from 'http';
 import { WebSocketServer } from 'ws';
+import { localGuard, verifyLocalClient } from './local-guard.js';
 import { fileURLToPath } from 'url';
 import { mdToHtml } from './md-renderer.js';
 
@@ -510,7 +511,8 @@ export async function startSpecOpenServer() {
   const baseDir = path.resolve(process.cwd(), SPECS_DIR);
   const app = express();
   const server = http.createServer(app);
-  const wss = new WebSocketServer({ server });
+  const wss = new WebSocketServer({ server, verifyClient: verifyLocalClient });
+  app.use(localGuard);
 
   const broadcast = () => {
     const data = JSON.stringify({ type: 'reload' });

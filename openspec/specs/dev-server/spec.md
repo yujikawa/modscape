@@ -24,3 +24,14 @@ The dev server SHALL provide an API endpoint to receive and persist layout chang
 #### Scenario: spec.md が存在しないテーブルはレスポンスに含まれない
 - **WHEN** `GET /api/context/tables?model=main-model1` を呼び出し、対象テーブルの `.md` ファイルが存在しない
 - **THEN** そのテーブルのエントリはレスポンスに含まれない
+
+### Requirement: ローカルサーバーは信頼できないHost/Originを拒否する
+ローカルサーバー（`dev`、`spec dev`、`spec open`）は、`Host` が `localhost`・`127.0.0.1`・`[::1]`（ポートは任意）以外のHTTPリクエストおよびWebSocket接続を403で拒否しなければならない（SHALL）。`Origin` ヘッダーがある場合は、`Host` と一致しなければ拒否しなければならない（SHALL）。
+
+#### Scenario: DNSリバインディングによるアクセスを拒否する
+- **WHEN** `Host: evil.example:5173` で `POST /api/save` を呼び出す
+- **THEN** 403を返し、YAMLファイルは変更されない
+
+#### Scenario: 別オリジンからのWebSocket接続を拒否する
+- **WHEN** `Origin: http://evil.example` でWebSocket接続を試みる
+- **THEN** 接続は403で拒否される

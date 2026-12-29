@@ -2,7 +2,7 @@ import path from 'path';
 import fs from 'fs';
 import yaml from 'js-yaml';
 import { fileURLToPath } from 'url';
-import { resolveImports } from './model-utils.js';
+import { resolveImports, toInlineScriptJson } from './model-utils.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -74,7 +74,7 @@ export async function build(paths, _visualizerPath, outputDir) {
   const injectionData = { isMultiFile: modelsData.length > 1, models: modelsData };
   html = html.replace(
     '</head>',
-    `<script>window.__MODSCAPE_DATA__ = ${JSON.stringify(injectionData)}; window.MODSCAPE_CLI_MODE = false;</script></head>`
+    () => `<script>window.__MODSCAPE_DATA__ = ${toInlineScriptJson(injectionData)}; window.MODSCAPE_CLI_MODE = false;</script></head>`
   );
 
   const absoluteOutputDir = path.resolve(process.cwd(), outputDir);
