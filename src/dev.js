@@ -6,6 +6,7 @@ import chokidar from 'chokidar';
 import open from 'open';
 import { fileURLToPath } from 'url';
 import { WebSocketServer } from 'ws';
+import { localGuard, verifyLocalClient } from './local-guard.js';
 import http from 'http';
 import { resolveImports } from './model-utils.js';
 
@@ -33,7 +34,8 @@ function scanFiles(inputPaths) {
 export async function startDevServer(paths, _visualizerPath) {
   const app = express();
   const server = http.createServer(app);
-  const wss = new WebSocketServer({ server });
+  const wss = new WebSocketServer({ server, verifyClient: verifyLocalClient });
+  app.use(localGuard);
 
   app.use(express.json({ limit: '10mb' }));
   const distPath = path.resolve(__dirname, '../visualizer-dist');

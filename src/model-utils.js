@@ -145,6 +145,15 @@ export function findDomainById(data, id) {
   return (data.domains || []).find(d => d.id === id) || null;
 }
 
+/**
+ * Serialize a value as JSON that is safe to embed in an inline <script>.
+ * Escaping `<` keeps strings such as `</script>` from ending the element.
+ * Insert the result with a replacer function so `$&` etc. are not expanded.
+ */
+export function toInlineScriptJson(value) {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
 export function output(json, message, opts = {}) {
   if (opts.json) {
     console.log(JSON.stringify(message));
